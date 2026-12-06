@@ -1,6 +1,6 @@
 package main
 
-import "aoc/day4"
+import "aoc/day5"
 
 func main() {
 	//day1.Part1()
@@ -11,5 +11,7 @@ func main() {
 	// day3.Part1()
 	// day3.Part2()
 	// day4.Part1()
-	day4.Part2()
+	// day4.Part2()
+	day5.Part1()
+	day5.Part2()
 }

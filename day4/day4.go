@@ -27,6 +27,7 @@ func checkValidInstructionNum(line string, instructionCandidate int) bool {
 	}
 	return true
 }
+
 func test(line string) {
 	for j := 1; j <= len(line); j++ {
 		if checkValidInstructionNum(line, j) {
@@ -39,15 +40,13 @@ func test(line string) {
 }
 
 func Part1() {
-
 	// test("bgyovr")
 	lines := utils.ReadLines("day4/input.txt")
 
 	totalInstructions := 0
 	for i := range lines {
 		for j := 1; j <= len(lines[i]); j++ {
-			ok := checkValidInstructionNum(lines[i], j)
-			if ok {
+			if checkValidInstructionNum(lines[i], j) {
 				totalInstructions += j
 				break
 			}
@@ -59,7 +58,6 @@ func Part1() {
 
 func Part2() {
 
-	// test("bgyovr")
 	lines := utils.ReadLines("day4/input.txt")
 	line := strings.Join(lines, "")
 	fmt.Println(line)
