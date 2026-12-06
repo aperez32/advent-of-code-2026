@@ -69,22 +69,15 @@ func dfs(start State, successor func([]string, int) []int, maxDepth int, buttons
 		n := len(stack) - 1
 		s := stack[n]
 		stack = stack[:n]
-		// conclude and do not append to seen if in seen or max depth exceeded. if max depth is -1 then do not check max depth conditions
-		if maxDepth != -1 {
-			if s.Value > 9999 || s.Depth > maxDepth {
-				continue
-			}
-		} else {
-			if slices.Contains(seen, s.Value) || s.Value > 9999 {
-				continue
-			}
+		if maxDepth != -1 && (s.Value > 9999 || s.Depth > maxDepth) {
+			continue
+		} else if maxDepth == -1 && (slices.Contains(seen, s.Value) || s.Value > 9999) {
+			continue
 		}
 		seen = append(seen, s.Value)
 		for _, nextVal := range successor(buttons, s.Value) {
 			stack = append(stack, State{Value: nextVal, Depth: s.Depth + 1})
-
 		}
-
 	}
 	slices.Sort(seen)
 	return slices.Compact(seen)
