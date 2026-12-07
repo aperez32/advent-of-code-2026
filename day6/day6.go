@@ -101,49 +101,112 @@ func Part1() {
 
 }
 
-// type State struct {
-// 	curNode int
-// 	curDist int
-// }
+type NodeState struct {
+	node int
+	dist int
+}
 
-func bfs(connections map[int][]int, start int, target int, dist int) []int {
+func bfs(connections map[int][]int, start int, target int) int {
 	visited := make(map[int]bool)
-	queue := []int{start}
+	queue := []NodeState{{start, 0}}
 	visited[start] = true
-
-	var order []int
 
 	for len(queue) > 0 {
 		// Dequeue the front element
 		curr := queue[0]
 		queue = queue[1:]
-		order = append(order, curr)
 
 		// Enqueue all unvisited neighbors
-		for _, neighbor := range connections[curr] {
+		for _, neighbor := range connections[curr.node] {
+			if neighbor == target {
+				return curr.dist + 1
+			}
 			if !visited[neighbor] {
 				visited[neighbor] = true
-				queue = append(queue, neighbor)
+				newNode := NodeState{neighbor, curr.dist + 1}
+				queue = append(queue, newNode)
 			}
 		}
 	}
 
-	return order
+	return -1
+}
+
+type Point struct {
+	X, Y int
+}
+
+func L1Circle(center Point, dist int) []Point {
+	if dist < 0 {
+		return nil
+	}
+	if dist == 0 {
+		return []Point{center}
+	}
+
+	// An L1 circle of radius r > 0 has exactly 4*r integer points.
+	points := make([]Point, 0, 4*dist)
+
+	for dx := -dist; dx <= dist; dx++ {
+		absDx := dx
+		if absDx < 0 {
+			absDx = -absDx
+		}
+		dy := dist - absDx
+
+		// Add top and bottom points for this dx
+		points = append(points, Point{X: center.X + dx, Y: center.Y + dy})
+
+		// Avoid duplicating the leftmost and rightmost corners where dy == 0
+		if dy != 0 {
+			points = append(points, Point{X: center.X + dx, Y: center.Y - dy})
+		}
+	}
+
+	return points
+}
+
+func Triangulate(connections map[int][]int, knownCoords map[int]Point, target int) []Point {
+	pointSets := [][]Point{}
+	for id := range knownCoords {
+		dist := bfs(connections, target, id) // find min dist to point 1,2,3
+		pts := L1Circle(knownCoords[id], dist)
+		pointSets = append(pointSets, pts)
+	}
+	union := []Point{}
+	for _, p := range pointSets[0] {
+		contains := true
+		for _, set := range pointSets {
+			contains = contains && slices.Contains(set, p)
+		}
+		if contains {
+			union = append(union, p)
+		}
+
+	}
+	return union
 }
 
 func Part2() {
-	lines := utils.ReadLines("day6/test.txt")
+	lines := utils.ReadLines("day6/input.txt")
 	connections := buildConnections(lines)
-	// ID 1 : (47, 30)
-	// ID 2 : (29, 59)
-	// ID 3 : (59, 35)
-	// grab 4 nodes around 1
-	// perform bfs towards 2 to get which nodes are in the direction of 2
-	// populate diagonals out from 1
-	// fill in in a "circle" going out from 1
+	target := 2026
+	knownCoords := map[int]Point{
+		1: {47, 30},
+		2: {29, 59},
+		3: {56, 35},
+	}
+	for k := range connections {
+		if len(Triangulate(connections, knownCoords, target)) == 1 {
+			break
+		}
+		union := Triangulate(connections, knownCoords, k)
+		if len(union) == 1 {
+			knownCoords[k] = union[0]
+		}
 
-	//implementation details
-	// get 4 notes
+	}
+	result := Triangulate(connections, knownCoords, target)
+	fmt.Println(knownCoords, result)
 
-	fmt.Println(connections[1], connections[2], connections[3])
 }
