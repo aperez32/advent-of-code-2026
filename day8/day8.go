@@ -60,7 +60,6 @@ func Part2() {
 	for i := range n {
 		init += i + 1
 	}
-
 	curPW := []rune(seed)
 	idx := 0
 	for len(curPW) < 2*n+1 {
@@ -69,9 +68,6 @@ func Part2() {
 		curPW = append(curPW, slice...)
 		idx++
 	}
-	// abacadfeadfadbacsabasdfeac
-	// target position : 100
-
 	targetStr := []rune(curPW[n : 2*n+1])
 	slices.Reverse(targetStr)
 	password := string(targetStr[start-init-1 : start-init+length-1])
