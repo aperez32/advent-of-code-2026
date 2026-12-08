@@ -71,6 +71,7 @@ func dfs(typeMap map[string]NodeType, start string) *coord {
 	for len(stack) > 0 {
 		curr := stack[len(stack)-1]
 		//if current location does not have coord
+		fmt.Println(stack)
 		if typeMap[curr].at != nil {
 			stack = stack[:len(stack)-1]
 		}
@@ -123,8 +124,11 @@ func Part1() {
 }
 
 func Part2() {
+	// each location carries a relation
+	// construct a map from (location, destination) -> relation
+	// then
 	lines := utils.ReadLines("day7/input.txt")
 	c := populateMap(lines)
-	out := dfs(c, "SHOVEL")
-	fmt.Println(out)
+	result := dfs(c, "SHOVEL")
+	fmt.Println(result)
 }
